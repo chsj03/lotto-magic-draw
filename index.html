@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Lotto 6/45 Magic Draw - 프리미엄 로또 번호 추천 & 분석</title>
+  <meta name="description" content="AI 기반의 스마트 균형 필터, 꿈해몽 키워드 분석, 사주/성격 분석을 통한 프리미엄 로또 6/45 번호 추천 및 통계 시뮬레이터">
+  
+  <!-- Font & Icons -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700;900&family=Outfit:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  
+  <!-- Styling -->
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <!-- Background Ambient Lights -->
+  <div class="ambient-glow glow-1"></div>
+  <div class="ambient-glow glow-2"></div>
+  <div class="ambient-glow glow-3"></div>
+
+  <div class="app-container">
+    <!-- Header -->
+    <header class="app-header">
+      <div class="logo-area">
+        <div class="logo-icon-wrap">
+          <i data-lucide="sparkles" class="logo-icon"></i>
+        </div>
+        <div class="logo-text">
+          <h1>Lotto <span>Magic Draw</span></h1>
+          <p>프리미엄 로또 6/45 추첨 & 분석</p>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button id="btn-toggle-sound" class="btn-icon" title="효과음 토글">
+          <i data-lucide="volume-2"></i>
+        </button>
+        <button id="btn-clear-all" class="btn-text-icon">
+          <i data-lucide="trash-2"></i>
+          <span>내역 초기화</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Workspace -->
+    <main class="app-main">
+      
+      <!-- Left Column: The Draw Machine & Ball Display -->
+      <section class="machine-section glass-panel">
+        <div class="section-badge"><i data-lucide="disc"></i> Live Drawing</div>
+        
+        <!-- Lottery Cage View -->
+        <div class="lottery-cage-wrapper">
+          <div class="lottery-cage" id="lottery-cage">
+            <!-- Shaking Balls Container inside -->
+            <div class="cage-sphere" id="cage-sphere">
+              <div class="cage-axis"></div>
+              <!-- Simulated mixing balls inside (dynamic SVG/CSS) -->
+              <div class="inner-balls" id="inner-balls"></div>
+            </div>
+            <div class="cage-stand-left"></div>
+            <div class="cage-stand-right"></div>
+            <div class="cage-tube"></div>
+          </div>
+        </div>
+
+        <!-- Drawn Balls Display -->
+        <div class="drawn-balls-container">
+          <div class="balls-row" id="balls-row">
+            <!-- Placeholder slots -->
+            <div class="ball-slot placeholder">?</div>
+            <div class="ball-slot placeholder">?</div>
+            <div class="ball-slot placeholder">?</div>
+            <div class="ball-slot placeholder">?</div>
+            <div class="ball-slot placeholder">?</div>
+            <div class="ball-slot placeholder">?</div>
+            <div class="ball-slot bonus-slot placeholder">?</div>
+          </div>
+          <div class="balls-row-labels">
+            <span>번호 1</span>
+            <span>번호 2</span>
+            <span>번호 3</span>
+            <span>번호 4</span>
+            <span>번호 5</span>
+            <span>번호 6</span>
+            <span class="bonus-label">보너스 (시뮬용)</span>
+          </div>
+        </div>
+
+        <!-- Main Trigger Button -->
+        <div class="action-trigger-wrap">
+          <button id="btn-draw" class="btn-primary-draw">
+            <span class="btn-glow"></span>
+            <i data-lucide="dices" class="btn-draw-icon"></i>
+            <span class="btn-text">행운의 번호 추출하기</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- Right Column: Control Panel & Modes -->
+      <section class="control-section">
+        
+        <!-- Tabs for Modes -->
+        <div class="tabs-container glass-panel">
+          <div class="tabs-header">
+            <button class="tab-btn active" data-tab="mode-random">
+              <i data-lucide="shuffle"></i>
+              <span>랜덤 추출</span>
+            </button>
+            <button class="tab-btn" data-tab="mode-balanced">
+              <i data-lucide="scale"></i>
+              <span>균형 필터</span>
+            </button>
+            <button class="tab-btn" data-tab="mode-dream">
+              <i data-lucide="moon"></i>
+              <span>꿈해몽 추천</span>
+            </button>
+            <button class="tab-btn" data-tab="mode-zodiac">
+              <i data-lucide="sparkles"></i>
+              <span>사주/운세</span>
+            </button>
+            <button class="tab-btn" data-tab="mode-custom">
+              <i data-lucide="sliders"></i>
+              <span>수동 설정</span>
+            </button>
+          </div>
+
+          <div class="tabs-content">
+            <!-- Tab 1: Pure Random -->
+            <div class="tab-pane active" id="mode-random">
+              <h3>기본 무작위 추출</h3>
+              <p class="tab-desc">어떠한 인위적인 가중치도 배제하고 물리적 난수 생성기를 모방하여 100% 무작위로 번호를 조합합니다.</p>
+              <div class="form-group">
+                <label for="select-draw-count">한 번에 추출할 세트 수</label>
+                <div class="custom-select-wrapper">
+                  <select id="select-draw-count">
+                    <option value="1" selected>1 게임 (6개 번호)</option>
+                    <option value="3">3 게임 (동시 추출)</option>
+                    <option value="5">5 게임 (한 장 세트)</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+
+            <!-- Tab 2: Balanced Mix -->
+            <div class="tab-pane" id="mode-balanced">
+              <h3>스마트 균형 분석 추출</h3>
+              <p class="tab-desc">역대 로또 당첨 데이터 통계를 기반으로 당첨 확률이 매우 낮은 극단적 번호 조합(모두 홀수/짝수, 연속 숫자 등)을 사전에 필터링합니다.</p>
+              <div class="filters-grid">
+                <div class="filter-card">
+                  <div class="filter-header">
+                    <span class="filter-title">홀짝 비율 균형 (Odd:Even)</span>
+                    <label class="switch">
+                      <input type="checkbox" id="chk-filter-oddeven" checked>
+                      <span class="slider"></span>
+                    </label>
+                  </div>
+                  <p class="filter-detail">홀수와 짝수의 비율을 2:4, 3:3, 4:2 상태로 유지합니다. (당첨 통계의 80% 이상 차지)</p>
+                </div>
+
+                <div class="filter-card">
+                  <div class="filter-header">
+                    <span class="filter-title">고저 비율 균형 (High:Low)</span>
+                    <label class="switch">
+                      <input type="checkbox" id="chk-filter-highlow" checked>
+                      <span class="slider"></span>
+                    </label>
+                  </div>
+                  <p class="filter-detail">1~22(낮은 수)와 23~45(높은 수)의 비율을 2:4, 3:3, 4:2로 제한합니다.</p>
+                </div>
+
+                <div class="filter-card">
+                  <div class="filter-header">
+                    <span class="filter-title">총합 조건 제한 (Sum Range)</span>
+                    <label class="switch">
+                      <input type="checkbox" id="chk-filter-sum" checked>
+                      <span class="slider"></span>
+                    </label>
+                  </div>
+                  <p class="filter-detail">6개 번호의 합을 가장 빈번한 당첨 구간인 100 ~ 175 사이로 맞춥니다.</p>
+                </div>
+
+                <div class="filter-card">
+                  <div class="filter-header">
+                    <span class="filter-title">연속 번호 제한 (No Consecutive)</span>
+                    <label class="switch">
+                      <input type="checkbox" id="chk-filter-consecutive" checked>
+                      <span class="slider"></span>
+                    </label>
+                  </div>
+                  <p class="filter-detail">3개 이상의 숫자가 연속으로 배열되는 조합(예: 11, 12, 13)을 제외합니다.</p>
+                </div>
+              </div>
+            </div>
+
+            <!-- Tab 3: Dream Interpreter -->
+            <div class="tab-pane" id="mode-dream">
+              <h3>꿈해몽 번호 변환기</h3>
+              <p class="tab-desc">어젯밤 꾼 꿈에 관련된 키워드를 입력해 보세요. 한국 전통 해몽 및 숫자 연상 기법에 따라 매칭된 행운 번호를 추첨에 반영합니다.</p>
+              
+              <div class="dream-search-box">
+                <div class="input-with-icon">
+                  <i data-lucide="search" class="search-icon"></i>
+                  <input type="text" id="input-dream-keyword" placeholder="예: 돼지, 조상님, 똥, 황금, 불, 대통령..." autocomplete="off">
+                </div>
+                <button id="btn-dream-search" class="btn-secondary">검색</button>
+              </div>
+
+              <!-- Dream Tag Suggestions -->
+              <div class="dream-tags-container">
+                <span class="tag-title">추천 키워드:</span>
+                <div class="dream-tags">
+                  <span class="dream-tag">🐷 돼지</span>
+                  <span class="dream-tag">💩 똥</span>
+                  <span class="dream-tag">👴 조상</span>
+                  <span class="dream-tag">🔥 불</span>
+                  <span class="dream-tag">💧 물</span>
+                  <span class="dream-tag">🪙 황금</span>
+                  <span class="dream-tag">🐍 뱀</span>
+                  <span class="dream-tag">👑 대통령</span>
+                </div>
+              </div>
+
+              <!-- Dream Matches Result Info -->
+              <div id="dream-match-result" class="dream-result-card hidden">
+                <div class="dream-match-title">
+                  <i data-lucide="check-circle" class="text-success"></i>
+                  <span id="dream-match-summary"></span>
+                </div>
+                <div class="dream-match-numbers" id="dream-match-numbers-list">
+                  <!-- Match numbers show here -->
+                </div>
+                <p class="dream-info-text">추천하기 버튼 클릭 시 위 번호가 고정되거나 가중치로 사용되어 세트가 완성됩니다.</p>
+                <div class="dream-action-wrap">
+                  <button id="btn-use-dream-nums" class="btn-accent-sm">
+                    <i data-lucide="lock"></i>
+                    <span>이 번호 고정하여 추출</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Tab 4: Zodiac / Horoscope -->
+            <div class="tab-pane" id="mode-zodiac">
+              <h3>사주 및 생년월일 운세 번호</h3>
+              <p class="tab-desc">당신의 생년월일과 오늘의 별자리/사주 운세를 분석하여, 사용자만의 고유 행운 값을 시드로 사용한 맞춤형 로또 번호를 추출합니다.</p>
+              
+              <div class="zodiac-form-grid">
+                <div class="form-group">
+                  <label for="birth-date">생년월일</label>
+                  <input type="date" id="birth-date" value="1995-01-01">
+                </div>
+                <div class="form-group">
+                  <label for="zodiac-sign">탄생 별자리</label>
+                  <div class="custom-select-wrapper">
+                    <select id="zodiac-sign">
+                      <option value="aries">양자리 (3/21 ~ 4/19)</option>
+                      <option value="taurus">황소자리 (4/20 ~ 5/20)</option>
+                      <option value="gemini">쌍둥이자리 (5/21 ~ 6/21)</option>
+                      <option value="cancer">게자리 (6/22 ~ 7/22)</option>
+                      <option value="leo">사자자리 (7/23 ~ 8/22)</option>
+                      <option value="virgo">처녀자리 (8/23 ~ 9/23)</option>
+                      <option value="libra">천칭자리 (9/24 ~ 10/22)</option>
+                      <option value="scorpio">전갈자리 (10/23 ~ 11/22)</option>
+                      <option value="sagittarius" selected>사수자리 (11/23 ~ 12/24)</option>
+                      <option value="capricorn">염소자리 (12/25 ~ 1/19)</option>
+                      <option value="aquarius">물병자리 (1/20 ~ 2/18)</option>
+                      <option value="pisces">물고기자리 (2/19 ~ 3/20)</option>
+                    </select>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Energy / Fortune Meter (Visual element) -->
+              <div class="fortune-meter-box">
+                <div class="meter-labels">
+                  <span>오늘의 재물운 지수</span>
+                  <span id="fortune-score-val" class="score-highlight">98%</span>
+                </div>
+                <div class="meter-bar-container">
+                  <div class="meter-bar-fill" id="fortune-bar" style="width: 98%;"></div>
+                </div>
+                <p class="meter-summary-text" id="fortune-desc">금전운의 기운이 하늘을 찌르는 날입니다. 직감대로 번호를 선택해도 기분 좋은 결과가 기대되는 하루입니다!</p>
+              </div>
+            </div>
+
+            <!-- Tab 5: Custom Settings (Include/Exclude) -->
+            <div class="tab-pane" id="mode-custom">
+              <h3>수동 조건 및 번호 지정</h3>
+              <p class="tab-desc">무조건 포함하고 싶은 번호(고정수)와 당첨 번호에서 빼고 싶은 번호(제외수)를 직접 눌러 설정하세요.</p>
+              
+              <div class="custom-selection-board">
+                <div class="board-indicator">
+                  <div class="indicator-item"><span class="legend-dot fixed"></span><span>고정수 (최대 5개)</span></div>
+                  <div class="indicator-item"><span class="legend-dot excluded"></span><span>제외수</span></div>
+                </div>
+                
+                <!-- 1 to 45 grid -->
+                <div class="lotto-grid" id="custom-lotto-grid">
+                  <!-- Generated via javascript -->
+                </div>
+              </div>
+              
+              <div class="custom-summary">
+                <div class="summary-box">
+                  <span class="label">고정수:</span>
+                  <span class="value" id="custom-fixed-list">선택 없음</span>
+                </div>
+                <div class="summary-box">
+                  <span class="label">제외수:</span>
+                  <span class="value" id="custom-excluded-list">선택 없음</span>
+                </div>
+                <button id="btn-reset-custom" class="btn-ghost-sm">선택 초기화</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Section: Statistics Dashboard -->
+        <div class="stats-panel glass-panel hidden" id="stats-panel">
+          <div class="panel-header">
+            <h3><i data-lucide="bar-chart-2"></i> 번호 분석 대시보드</h3>
+            <span class="panel-sub-label">최근 추출 번호 기준</span>
+          </div>
+          <div class="stats-grid">
+            <div class="stat-card">
+              <span class="stat-name">번호 총합</span>
+              <span class="stat-value" id="stat-sum">--</span>
+              <span class="stat-badge" id="stat-sum-status">--</span>
+            </div>
+            <div class="stat-card">
+              <span class="stat-name">홀짝 비율 (홀:짝)</span>
+              <span class="stat-value" id="stat-oddeven">--</span>
+              <span class="stat-badge" id="stat-oddeven-status">--</span>
+            </div>
+            <div class="stat-card">
+              <span class="stat-name">고저 비율 (고:저)</span>
+              <span class="stat-value" id="stat-highlow">--</span>
+              <span class="stat-badge" id="stat-highlow-status">--</span>
+            </div>
+            <div class="stat-card">
+              <span class="stat-name">연속 번호 쌍</span>
+              <span class="stat-value" id="stat-consecutive">--</span>
+              <span class="stat-badge" id="stat-consecutive-status">--</span>
+            </div>
+          </div>
+
+          <!-- Color distribution bar -->
+          <div class="color-distribution-wrap">
+            <span class="dist-label">구간별 번호 색상 분포</span>
+            <div class="dist-bar">
+              <div class="dist-part d-yellow" style="width: 20%;" id="dist-yellow" title="1~10"></div>
+              <div class="dist-part d-blue" style="width: 20%;" id="dist-blue" title="11~20"></div>
+              <div class="dist-part d-red" style="width: 20%;" id="dist-red" title="21~30"></div>
+              <div class="dist-part d-gray" style="width: 20%;" id="dist-gray" title="31~40"></div>
+              <div class="dist-part d-green" style="width: 20%;" id="dist-green" title="41~45"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- Bottom Section: Multi-draw Output / History list -->
+    <section class="history-section glass-panel">
+      <div class="history-header">
+        <div class="title-with-count">
+          <h2><i data-lucide="history"></i> 추천 기록 내역</h2>
+          <span class="badge" id="history-count">0개 세트 저장됨</span>
+        </div>
+        <div class="history-actions">
+          <button id="btn-mock-draw" class="btn-secondary">
+            <i data-lucide="trophy"></i>
+            <span>모의 당첨 확인</span>
+          </button>
+          <button id="btn-save-selected" class="btn-ghost" title="로컬 저장장치에 영구 보관">
+            <i data-lucide="star"></i>
+            <span>보관함 보기</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Multiple Tickets List (Grid of 6-ball rows) -->
+      <div class="history-list-wrapper" id="history-list-wrapper">
+        <div class="empty-history" id="empty-history-placeholder">
+          <i data-lucide="dices" class="empty-icon animate-float"></i>
+          <p>아직 추출된 번호가 없습니다.</p>
+          <span>'행운의 번호 추출하기' 버튼을 눌러 번호를 생성해 보세요!</span>
+        </div>
+        <div class="history-grid hidden" id="history-grid">
+          <!-- Dynamically filled with ticket items -->
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Dialog / Modal: Mock Lotto Draw Simulation -->
+  <div class="modal-overlay hidden" id="mock-draw-modal">
+    <div class="modal-content glass-panel">
+      <div class="modal-header">
+        <h3><i data-lucide="trophy" class="modal-icon"></i> 모의 로또 당첨 시뮬레이터</h3>
+        <button class="modal-close" id="btn-close-modal"><i data-lucide="x"></i></button>
+      </div>
+      <div class="modal-body">
+        <p class="modal-desc">가상의 로또 1등 당첨번호가 무작위로 추첨되었습니다. 생성된 나의 추천 번호 내역과 일치율 및 당첨 등수를 모의로 계산합니다.</p>
+        
+        <!-- Mock Draw Result Balls -->
+        <div class="mock-draw-result-box">
+          <span class="box-title">가상 당첨번호 추첨 결과</span>
+          <div class="mock-balls-row" id="mock-balls-row">
+            <!-- Simulated target balls -->
+          </div>
+        </div>
+
+        <!-- Match breakdown -->
+        <div class="mock-match-list-wrapper">
+          <span class="box-title">내 번호 분석 결과</span>
+          <div class="mock-match-list" id="mock-match-list">
+            <!-- Render matches of all tickets in history -->
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button id="btn-remock-draw" class="btn-primary">
+          <i data-lucide="refresh-cw"></i>
+          <span>새 당첨번호 뽑기</span>
+        </button>
+        <button id="btn-close-modal-footer" class="btn-secondary">닫기</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Dialog / Modal: Saved Favorites Box -->
+  <div class="modal-overlay hidden" id="favorites-modal">
+    <div class="modal-content glass-panel">
+      <div class="modal-header">
+        <h3><i data-lucide="star" class="modal-icon text-warning"></i> 저장된 나의 보관함</h3>
+        <button class="modal-close" id="btn-close-fav-modal"><i data-lucide="x"></i></button>
+      </div>
+      <div class="modal-body">
+        <p class="modal-desc">영구 보관 설정한 나만의 행운의 번호 세트 목록입니다. 브라우저를 껐다 켜도 보존됩니다.</p>
+        
+        <div class="favorites-list" id="favorites-list">
+          <!-- Dynamically loaded -->
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button id="btn-clear-favorites" class="btn-danger-sm">전체 삭제</button>
+        <button id="btn-close-fav-footer" class="btn-secondary">닫기</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Sound Elements (synthesized via Web Audio API, so no assets needed, but we can set toggle values) -->
+
+  <!-- App Core JS -->
+  <script src="/app.js" type="module"></script>
+</body>
+</html>
